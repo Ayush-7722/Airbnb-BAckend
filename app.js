@@ -1,38 +1,72 @@
-const express = require("express");
 const path = require("path");
+const express = require("express");
+const session = require("express-session");
+const MongoDBStore = require("connect-mongodb-session")(session);
 const mongoose = require("mongoose");
 
 const storeRouter = require("./routes/storeRouter");
 const hostRouter = require("./routes/hostRouter");
+const authRouter = require("./routes/authRouter");
 const rootDir = require("./utils/pathUtil");
 const errorsController = require("./controllers/errors");
 
+const MONGO_DB_URL =
+  "mongodb+srv://airbnb:airbnb@airbnb.sswr0uf.mongodb.net/airbnb?retryWrites=true&w=majority&appName=airbnb";
+
 const app = express();
 
-// View engine
+const store = new MongoDBStore({
+  uri: MONGO_DB_URL,
+  collection: "sessions",
+});
+
+// View Engine
 app.set("view engine", "ejs");
 app.set("views", "views");
 
 // Middlewares
 app.use(express.urlencoded({ extended: true }));
 
-// Routes
-app.use(storeRouter);
-app.use("/host", hostRouter);
+app.use(
+  session({
+    secret: "mysecretkey",
+    resave: false,
+    saveUninitialized: false,
+    store: store,
+  })
+);
 
-// Static files
+app.use((req, res, next) => {
+  req.isLoggedIn = req.session.isLoggedIn || false;
+  res.locals.isLoggedIn = req.isLoggedIn;
+  next();
+});
+// Static Files
 app.use(express.static(path.join(rootDir, "public")));
 
-// 404 handler
+// Routes
+app.use(authRouter);
+app.use(storeRouter);
+
+app.use(
+  "/host",
+  (req, res, next) => {
+    if (req.isLoggedIn) {
+      return next();
+    }
+    return res.redirect("/login");
+  },
+  hostRouter
+);
+
+// 404
 app.use(errorsController.pageNotFound);
 
 const PORT = 3008;
 
 // MongoDB Connection
 mongoose
-  .connect(
-    "mongodb+srv://airbnb:airbnb@airbnb.sswr0uf.mongodb.net/airbnb?retryWrites=true&w=majority&appName=airbnb"
-  )
+  .connect(MONGO_DB_URL)
   .then(() => {
     console.log("Connected to MongoDB");
 
@@ -41,5 +75,5 @@ mongoose
     });
   })
   .catch((err) => {
-    console.log("Error while connecting to database:", err);
+    console.log("Database Error:", err);
   });

@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const favourite = require('./favourite');
  const homeSchema = new mongoose.Schema({
   houseName:{
     type:String,
@@ -19,6 +20,12 @@ const mongoose = require('mongoose');
   photoUrl:String,
   description:String,
  });
+ homeSchema.pre('findOneAndDelete', async function(next){
+  console.log('pre hook called');
+ const homeId = this.getQuery()._id;
+ await favourite.deleteMany({houseId:homeId});
+ 
+ })
 module.exports = mongoose.model('Home',homeSchema);
  
 
