@@ -1,0 +1,188 @@
+<%- include('../partials/head') %>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+
+<body class="bg-gradient-to-br from-red-50 via-orange-50 to-yellow-50 min-h-screen">
+
+<%- include('../partials/nav') %>
+
+<main class="flex items-center justify-center min-h-[calc(100vh-80px)] py-8 px-4">
+
+<div class="w-full max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden">
+
+<div class="bg-gradient-to-r from-red-500 to-orange-500 px-6 py-6 text-center">
+<h1 class="text-3xl font-bold text-white">
+Join Airbnb
+</h1>
+<p class="text-red-100 text-sm mt-1">
+Create account and start exploring
+</p>
+</div>
+
+<form action="/signup" method="POST" class="p-6 space-y-3">
+
+<% if (errorMessages.length > 0) { %>
+
+<div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-lg">
+
+<ul class="list-disc list-inside">
+
+<% errorMessages.forEach(error => { %>
+
+<li><%= error %></li>
+
+<% }) %>
+
+</ul>
+
+</div>
+
+<% } %>
+
+<div class="grid grid-cols-2 gap-3">
+
+<input
+type="text"
+name="firstName"
+placeholder="First Name"
+value="<%= oldInput.firstName || '' %>"
+class="px-3 py-2 border rounded-lg focus:ring-2 focus:ring-red-500"
+required
+>
+
+<input
+type="text"
+name="lastName"
+placeholder="Last Name"
+value="<%= oldInput.lastName || '' %>"
+class="px-3 py-2 border rounded-lg focus:ring-2 focus:ring-red-500"
+required
+>
+
+</div>
+
+<input
+type="email"
+name="email"
+placeholder="Email Address"
+value="<%= oldInput.email || '' %>"
+class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-red-500"
+required
+>
+
+<div class="grid grid-cols-2 gap-3">
+
+<input
+type="password"
+name="password"
+placeholder="Password"
+class="px-3 py-2 border rounded-lg focus:ring-2 focus:ring-red-500"
+required
+>
+
+<input
+type="password"
+name="confirmPassword"
+placeholder="Confirm Password"
+class="px-3 py-2 border rounded-lg focus:ring-2 focus:ring-red-500"
+required
+>
+
+</div>
+
+<div>
+
+<label class="block text-sm font-semibold mb-2">
+Join as
+</label>
+
+<div class="flex gap-6">
+
+<label class="flex items-center">
+
+<input
+type="radio"
+name="userType"
+value="guest"
+<%= oldInput.userType !== 'host' ? 'checked' : '' %>
+>
+
+<span class="ml-2">
+Guest
+</span>
+
+</label>
+
+<label class="flex items-center">
+
+<input
+type="radio"
+name="userType"
+value="host"
+<%= oldInput.userType === 'host' ? 'checked' : '' %>
+>
+
+<span class="ml-2">
+Host
+</span>
+
+</label>
+
+</div>
+
+</div>
+
+<div class="flex items-start">
+
+<input
+type="checkbox"
+required
+class="mt-1"
+>
+
+<label class="ml-2 text-sm">
+
+I agree to the
+
+<a href="#" class="text-red-500 font-semibold">
+Terms
+</a>
+
+and
+
+<a href="#" class="text-red-500 font-semibold">
+Privacy Policy
+</a>
+
+</label>
+
+</div>
+
+<button
+type="submit"
+class="w-full bg-red-500 hover:bg-red-600 text-white py-2 rounded-lg font-semibold"
+>
+Sign Up
+</button>
+
+</form>
+
+<div class="bg-gray-50 py-4 text-center">
+
+Already have an account?
+
+<a
+href="/login"
+class="text-red-500 font-semibold hover:underline"
+>
+Login
+</a>
+
+</div>
+
+</div>
+
+</main>
+
+</body>
+</html>

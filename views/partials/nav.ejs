@@ -1,78 +1,81 @@
-<header class="bg-red-500 text-white p-4 shadow-md">
-  <nav class="container mx-auto flex justify-between items-center">
-    <ul class="flex space-x-4">
+<header class="bg-red-500 text-white shadow-md">
+  <nav class="container mx-auto flex items-center justify-between px-6 py-4">
 
-      <li>
-        <a
-          href="/"
-          class="<%= currentPage === 'index' ? 'bg-red-400' : 'hover:bg-red-400' %> py-2 px-4 rounded transition duration-300">
-          Airbnb
-        </a>
-      </li>
+    <!-- Logo -->
+    <a href="/"
+      class="text-2xl font-bold hover:text-red-100 transition">
+      Airbnb
+    </a>
+
+    <!-- Navigation -->
+    <ul class="flex items-center gap-3 font-medium">
 
       <% if (isLoggedIn) { %>
 
       <li>
-        <a
-          href="/homes"
-          class="<%= currentPage === 'Home' ? 'bg-red-400' : 'hover:bg-red-400' %> py-2 px-4 rounded transition duration-300">
-          Homes List
+        <a href="/homes"
+          class="<%= currentPage === 'Home' ? 'bg-red-400' : 'hover:bg-red-400' %> px-4 py-2 rounded-md transition">
+          Homes
         </a>
       </li>
 
       <li>
-        <a
-          href="/favourites"
-          class="<%= currentPage === 'favourites' ? 'bg-red-400' : 'hover:bg-red-400' %> py-2 px-4 rounded transition duration-300">
+        <a href="/favourites"
+          class="<%= currentPage === 'favourites' ? 'bg-red-400' : 'hover:bg-red-400' %> px-4 py-2 rounded-md transition">
           Favourites
         </a>
       </li>
 
       <li>
-        <a
-          href="/bookings"
-          class="<%= currentPage === 'bookings' ? 'bg-red-400' : 'hover:bg-red-400' %> py-2 px-4 rounded transition duration-300">
+        <a href="/bookings"
+          class="<%= currentPage === 'bookings' ? 'bg-red-400' : 'hover:bg-red-400' %> px-4 py-2 rounded-md transition">
           Bookings
         </a>
       </li>
 
       <li>
-        <a
-          href="/host/host-home-list"
-          class="<%= currentPage === 'host-homes' ? 'bg-red-400' : 'hover:bg-red-400' %> py-2 px-4 rounded transition duration-300">
+        <a href="/host/host-home-list"
+          class="<%= currentPage === 'host-homes' ? 'bg-red-400' : 'hover:bg-red-400' %> px-4 py-2 rounded-md transition">
           Host Homes
         </a>
       </li>
 
       <li>
-        <a
-          href="/host/add-home"
-          class="<%= currentPage === 'addHome' ? 'bg-red-400' : 'hover:bg-red-400' %> py-2 px-4 rounded transition duration-300">
+        <a href="/host/add-home"
+          class="<%= currentPage === 'addHome' ? 'bg-red-400' : 'hover:bg-red-400' %> px-4 py-2 rounded-md transition">
           Add Home
+        </a>
+      </li>
+
+      <li>
+        <form action="/logout" method="POST">
+          <button
+            type="submit"
+            class="px-4 py-2 rounded-md bg-white text-red-500 hover:bg-gray-100 transition font-semibold">
+            Logout
+          </button>
+        </form>
+      </li>
+
+      <% } else { %>
+
+      <li>
+        <a href="/login"
+          class="<%= currentPage === 'login' ? 'bg-red-400' : 'hover:bg-red-400' %> px-4 py-2 rounded-md transition">
+          Login
+        </a>
+      </li>
+
+      <li>
+        <a href="/signup"
+          class="<%= currentPage === 'signup' ? 'bg-red-400' : 'hover:bg-red-400' %> px-4 py-2 rounded-md transition">
+          Signup
         </a>
       </li>
 
       <% } %>
 
-      <li>
-         <% if 
-         (!isLoggedIn) { %>
-        <a
-          href="/login"
-          class="<%= currentPage === 'login' ? 'bg-red-400' : 'hover:bg-red-400' %> py-2 px-4 rounded transition duration-300">
-          Login
-        </a>
-        <% } else { %>
-          <form action="/logout" method="POST">
-            <button
-              type="submit"
-              class="<%= currentPage === 'logout' ? 'bg-red-400' : 'hover:bg-red-400' %> py-2 px-4 rounded transition duration-300">
-              Logout
-            </button>
-          </form>
-        <% } %>
-      </li>
-
     </ul>
+
   </nav>
 </header>
