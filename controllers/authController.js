@@ -1,5 +1,7 @@
 const { check, validationResult } = require("express-validator");
-
+const User = require("../models/user");
+bcrypt = require("bcryptjs");
+// GET LOGIN
 exports.getLogin = (req, res) => {
   res.render("auth/login", {
     pageTitle: "Login",
@@ -8,6 +10,7 @@ exports.getLogin = (req, res) => {
   });
 };
 
+// GET SIGNUP
 exports.getSignup = (req, res) => {
   res.render("auth/Signup", {
     pageTitle: "Signup",
@@ -18,6 +21,7 @@ exports.getSignup = (req, res) => {
   });
 };
 
+// POST SIGNUP
 exports.postSignup = [
   check("firstName")
     .trim()
@@ -56,6 +60,14 @@ exports.postSignup = [
   (req, res) => {
     const errors = validationResult(req);
 
+    const {
+      firstName,
+      lastName,
+      email,
+      password,
+      userType,
+    } = req.body;
+
     if (!errors.isEmpty()) {
       return res.status(422).render("auth/Signup", {
         pageTitle: "Signup",
@@ -65,29 +77,36 @@ exports.postSignup = [
         oldInput: req.body,
       });
     }
-
-    const {
+   bcrypt.hash(password, 12)
+  .then((hashedPassword) => {
+    const user = new User({
       firstName,
       lastName,
       email,
-      password,
-      userType,
-    } = req.body;
-
-    console.log({
-      firstName,
-      lastName,
-      email,
-      password,
+      password: hashedPassword,
       userType,
     });
 
-    // Save user to database here
-
+    return user.save();
+  })
+  .then(() => {
     res.redirect("/login");
-  },
-];
+  })
+  .catch((err) => {
+    return res.status(422).render("auth/Signup", {
+      pageTitle: "Signup",
+      currentPage: "signup",
+      isLoggedIn: req.isLoggedIn,
+      errorMessages: [err.message],
+      oldInput: req.body,
+    });
+  });
+}];
 
+    
+
+
+// POST LOGIN
 exports.postLogin = (req, res) => {
   req.session.isLoggedIn = true;
 
@@ -95,13 +114,18 @@ exports.postLogin = (req, res) => {
     if (err) {
       console.log(err);
     }
+
     res.redirect("/");
   });
 };
 
+// POST LOGOUT
 exports.postLogout = (req, res) => {
   req.session.destroy((err) => {
-    if (err) console.log(err);
+    if (err) {
+      console.log(err);
+    }
+
     res.redirect("/login");
   });
 };
