@@ -1,6 +1,6 @@
-const Favourite = require("../models/favourite");
-const Home = require("../models/home");
 
+const Home = require("../models/home");
+const User = require("../models/user");
 // GET INDEX
 exports.getIndex = (req, res, next) => {
   console.log("isLoggedIn:", req.session);
@@ -11,6 +11,7 @@ exports.getIndex = (req, res, next) => {
         pageTitle: "airbnb Home",
         currentPage: "index",
         isLoggedIn: req.isLoggedIn,
+        user: req.session.user,
       });
     })
     .catch((err) => console.log(err));
@@ -25,6 +26,7 @@ exports.getHomes = (req, res, next) => {
         pageTitle: "Homes List",
         currentPage: "Home",
         isLoggedIn: req.isLoggedIn,
+        user: req.session.user,
       });
     })
     .catch((err) => console.log(err));
@@ -36,61 +38,58 @@ exports.getBookings = (req, res, next) => {
     pageTitle: "My Bookings",
     currentPage: "bookings",
     isLoggedIn: req.isLoggedIn,
+    user: req.session.user,
   });
 };
 
-// GET FAVOURITES
-exports.getFavouriteList = (req, res, next) => {
-  Favourite.find()
-    .populate("houseId")
-    .then((favourites) => {
-      const favouriteHomes = favourites.map((fav) => fav.houseId);
-
-      res.render("store/favourite-list", {
-        favouriteHomes,
-        pageTitle: "My Favourites",
-        currentPage: "favourites",
-        isLoggedIn: req.isLoggedIn,
-      });
-    })
-    .catch((err) => console.log(err));
-};
-
-// ADD TO FAVOURITES
-exports.postAddToFavourite = async (req, res) => {
+exports.getFavouriteList = async (req, res, next) => {
   try {
-    const homeId = req.body.id;
+    const user = await User.findById(req.session.user._id)
+      .populate("favourites");
 
-    const fav = await Favourite.findOne({ houseId: homeId });
+    res.render("store/favourite-list", {
+      favouriteHomes: user.favourites,
+      pageTitle: "My Favourites",
+      currentPage: "favourites",
+      isLoggedIn: req.isLoggedIn,
+      user: req.session.user,
+    });
 
-    if (!fav) {
-      await Favourite.create({ houseId: homeId });
-      console.log("Favourite added");
-    } else {
-      console.log("Already marked as favourite");
-    }
-
-    res.redirect("/favourites");
   } catch (err) {
     console.log(err);
+    next(err);
+  }
+};
+// POST ADD TO FAVOURITES
+exports.postAddToFavourite = async (req, res, next) => {
+  try {
+    const homeId = req.body.id;
+    const user = await User.findById(req.session.user._id);
+    const alreadyAdded = user.favourites.some(
+      fav => fav.toString() === homeId
+    );
+    if (!alreadyAdded) {
+      user.favourites.push(homeId);
+      await user.save();
+    }
     res.redirect("/favourites");
+
+  } catch (err) {
+    console.log(err);
+    next(err);
   }
 };
 
 // REMOVE FROM FAVOURITES
-exports.postRemoveFromFavourite = (req, res, next) => {
+exports.postRemoveFromFavourite = async(req, res, next) => {
   const homeId = req.params.homeId;
-
-  Favourite.findOneAndDelete({ houseId: homeId })
-    .then((result) => {
-      console.log("Fav Removed:", result);
-    })
-    .catch((err) => {
-      console.log("Error while removing favourite:", err);
-    })
-    .finally(() => {
-      res.redirect("/favourites");
-    });
+  const userId = req.session.user._id;
+  const user = await User.findById(userId);
+  if(user.favourites.includes(homeId)){
+    user.favourites=user.favourites.filter(fav => fav.toString() !== homeId);
+    await user.save();
+  }
+  res.redirect("/favourites");
 };
 
 // GET HOME DETAILS
@@ -109,6 +108,7 @@ exports.getHomeDetails = (req, res, next) => {
         pageTitle: "Home Detail",
         currentPage: "Home",
         isLoggedIn: req.isLoggedIn,
+        user: req.session.user,
       });
     })
     .catch((err) => console.log(err));

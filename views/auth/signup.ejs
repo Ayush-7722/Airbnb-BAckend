@@ -20,24 +20,8 @@ Create account and start exploring
 </div>
 
 <form action="/signup" method="POST" class="p-6 space-y-3">
+<%- include('../partials/error') %>
 
-<% if (errorMessages.length > 0) { %>
-
-<div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-lg">
-
-<ul class="list-disc list-inside">
-
-<% errorMessages.forEach(error => { %>
-
-<li><%= error %></li>
-
-<% }) %>
-
-</ul>
-
-</div>
-
-<% } %>
 
 <div class="grid grid-cols-2 gap-3">
 
@@ -45,7 +29,7 @@ Create account and start exploring
 type="text"
 name="firstName"
 placeholder="First Name"
-value="<%= oldInput.firstName || '' %>"
+value="<%= oldInput.firstName ?oldInput.firstName : '' %>"
 class="px-3 py-2 border rounded-lg focus:ring-2 focus:ring-red-500"
 required
 >

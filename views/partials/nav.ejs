@@ -1,81 +1,100 @@
 <header class="bg-red-500 text-white shadow-md">
-  <nav class="container mx-auto flex items-center justify-between px-6 py-4">
 
-    <!-- Logo -->
-    <a href="/"
-      class="text-2xl font-bold hover:text-red-100 transition">
-      Airbnb
-    </a>
+  <nav class="container mx-auto flex justify-between items-center px-6 py-4">
 
-    <!-- Navigation -->
-    <ul class="flex items-center gap-3 font-medium">
+    <!-- Left Side -->
+    <div class="flex items-center gap-8">
 
-      <% if (isLoggedIn) { %>
+      <!-- Logo -->
+      <a href="/" class="flex items-center text-2xl font-bold hover:text-red-100 transition">
+        <i class="fa-solid fa-house mr-2"></i>
+        Airbnb
+      </a>
 
-      <li>
-        <a href="/homes"
-          class="<%= currentPage === 'Home' ? 'bg-red-400' : 'hover:bg-red-400' %> px-4 py-2 rounded-md transition">
-          Homes
-        </a>
-      </li>
+      <!-- Navigation -->
+      <ul class="flex items-center gap-5 font-medium">
 
-      <li>
-        <a href="/favourites"
-          class="<%= currentPage === 'favourites' ? 'bg-red-400' : 'hover:bg-red-400' %> px-4 py-2 rounded-md transition">
-          Favourites
-        </a>
-      </li>
+        <% if (isLoggedIn) { %>
 
-      <li>
-        <a href="/bookings"
-          class="<%= currentPage === 'bookings' ? 'bg-red-400' : 'hover:bg-red-400' %> px-4 py-2 rounded-md transition">
-          Bookings
-        </a>
-      </li>
+          <% if (user && user.userType === "guest") { %>
 
-      <li>
-        <a href="/host/host-home-list"
-          class="<%= currentPage === 'host-homes' ? 'bg-red-400' : 'hover:bg-red-400' %> px-4 py-2 rounded-md transition">
-          Host Homes
-        </a>
-      </li>
+            <li>
+              <a href="/homes"
+                class="<%= currentPage === 'Home' ? 'bg-red-400' : 'hover:bg-red-400' %> px-4 py-2 rounded-md transition">
+                <i class="fa-solid fa-house mr-1"></i> Homes
+              </a>
+            </li>
 
-      <li>
-        <a href="/host/add-home"
-          class="<%= currentPage === 'addHome' ? 'bg-red-400' : 'hover:bg-red-400' %> px-4 py-2 rounded-md transition">
-          Add Home
-        </a>
-      </li>
+            <li>
+              <a href="/favourites"
+                class="<%= currentPage === 'favourites' ? 'bg-red-400' : 'hover:bg-red-400' %> px-4 py-2 rounded-md transition">
+                <i class="fa-solid fa-heart mr-1"></i> Favourites
+              </a>
+            </li>
 
-      <li>
-        <form action="/logout" method="POST">
-          <button
-            type="submit"
-            class="px-4 py-2 rounded-md bg-white text-red-500 hover:bg-gray-100 transition font-semibold">
-            Logout
-          </button>
-        </form>
-      </li>
+            <li>
+              <a href="/bookings"
+                class="<%= currentPage === 'bookings' ? 'bg-red-400' : 'hover:bg-red-400' %> px-4 py-2 rounded-md transition">
+                <i class="fa-solid fa-calendar-check mr-1"></i> Bookings
+              </a>
+            </li>
 
-      <% } else { %>
+          <% } %>
 
-      <li>
-        <a href="/login"
-          class="<%= currentPage === 'login' ? 'bg-red-400' : 'hover:bg-red-400' %> px-4 py-2 rounded-md transition">
-          Login
-        </a>
-      </li>
+          <% if (user && user.userType === "host") { %>
 
-      <li>
-        <a href="/signup"
-          class="<%= currentPage === 'signup' ? 'bg-red-400' : 'hover:bg-red-400' %> px-4 py-2 rounded-md transition">
-          Signup
-        </a>
-      </li>
+            <li>
+              <a href="/host/host-home-list"
+                class="<%= currentPage === 'host-homes' ? 'bg-red-400' : 'hover:bg-red-400' %> px-4 py-2 rounded-md transition">
+                <i class="fa-solid fa-building mr-1"></i> Host Homes
+              </a>
+            </li>
 
-      <% } %>
+            <li>
+              <a href="/host/add-home"
+                class="<%= currentPage === 'addHome' ? 'bg-red-400' : 'hover:bg-red-400' %> px-4 py-2 rounded-md transition">
+                <i class="fa-solid fa-plus mr-1"></i> Add Home
+              </a>
+            </li>
 
-    </ul>
+          <% } %>
+
+        <% } else { %>
+
+          <li>
+            <a href="/login"
+              class="<%= currentPage === 'login' ? 'bg-red-400' : 'hover:bg-red-400' %> px-4 py-2 rounded-md transition">
+              Login
+            </a>
+          </li>
+
+          <li>
+            <a href="/signup"
+              class="<%= currentPage === 'signup' ? 'bg-red-400' : 'hover:bg-red-400' %> px-4 py-2 rounded-md transition">
+              Signup
+            </a>
+          </li>
+
+        <% } %>
+
+      </ul>
+
+    </div>
+
+    <!-- Right Side -->
+    <% if (isLoggedIn) { %>
+
+      <form action="/logout" method="POST">
+        <button
+          type="submit"
+          class="bg-white text-red-500 px-4 py-2 rounded-lg font-semibold hover:bg-gray-100 transition">
+          <i class="fa-solid fa-right-from-bracket mr-1"></i>
+          Logout
+        </button>
+      </form>
+
+    <% } %>
 
   </nav>
+
 </header>

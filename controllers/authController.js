@@ -1,27 +1,33 @@
 const { check, validationResult } = require("express-validator");
+const bcrypt = require("bcryptjs");
 const User = require("../models/user");
-bcrypt = require("bcryptjs");
-// GET LOGIN
+
+// =================== GET LOGIN ===================
 exports.getLogin = (req, res) => {
   res.render("auth/login", {
     pageTitle: "Login",
     currentPage: "login",
-    isLoggedIn: req.isLoggedIn,
-  });
-};
-
-// GET SIGNUP
-exports.getSignup = (req, res) => {
-  res.render("auth/Signup", {
-    pageTitle: "Signup",
-    currentPage: "signup",
-    isLoggedIn: req.isLoggedIn,
+    isLoggedIn: req.session.isLoggedIn || false,
     errorMessages: [],
     oldInput: {},
+    user:{},
   });
 };
 
-// POST SIGNUP
+// =================== GET SIGNUP ===================
+exports.getSignup = (req, res) => {
+  res.render("auth/signup", {
+    pageTitle: "Signup",
+    currentPage: "signup",
+    isLoggedIn: req.session.isLoggedIn || false,
+    errorMessages: [],
+    oldInput: {firstName: "", lastName: "", email: "", password: "", confirmPassword: "", userType: ""},
+    user:{},
+    
+  });
+};
+
+// =================== POST SIGNUP ===================
 exports.postSignup = [
   check("firstName")
     .trim()
@@ -52,12 +58,10 @@ exports.postSignup = [
   }),
 
   check("userType")
-    .notEmpty()
-    .withMessage("Please select a user type")
     .isIn(["guest", "host"])
-    .withMessage("Invalid user type"),
+    .withMessage("Please select a valid user type"),
 
-  (req, res) => {
+  async (req, res) => {
     const errors = validationResult(req);
 
     const {
@@ -69,63 +73,133 @@ exports.postSignup = [
     } = req.body;
 
     if (!errors.isEmpty()) {
-      return res.status(422).render("auth/Signup", {
+      return res.status(422).render("auth/signup", {
         pageTitle: "Signup",
         currentPage: "signup",
-        isLoggedIn: req.isLoggedIn,
-        errorMessages: errors.array().map((err) => err.msg),
+        isLoggedIn: false,
+        errorMessages: errors.array().map(err => err.msg),
+        oldInput: {email},
+        user:{},
+        
+      });
+    }
+
+    try {
+      const existingUser = await User.findOne({ email });
+
+      if (existingUser) {
+        return res.status(422).render("auth/signup", {
+          pageTitle: "Signup",
+          currentPage: "signup",
+          isLoggedIn: false,
+          errorMessages: ["Email already exists"],
+          oldInput: req.body,
+          user:{},
+          
+        });
+      }
+
+      const hashedPassword = await bcrypt.hash(password, 12);
+
+      const user = new User({
+        firstName,
+        lastName,
+        email,
+        password: hashedPassword,
+        userType,
+      });
+
+      await user.save();
+
+      res.redirect("/login");
+    } catch (err) {
+      console.log(err);
+
+      res.status(500).render("auth/signup", {
+        pageTitle: "Signup",
+        currentPage: "signup",
+        isLoggedIn: false,
+        errorMessages: ["Something went wrong."],
+        oldInput: req.body,
+        user:{},
+      });
+    }
+  },
+];
+
+// =================== POST LOGIN ===================
+exports.postLogin = async (req, res) => {
+  const { email, password } = req.body;
+
+  try {
+    // Find user by email
+    const user = await User.findOne({ email });
+
+    if (!user) {
+      return res.status(422).render("auth/login", {
+        pageTitle: "Login",
+        currentPage: "login",
+        isLoggedIn: false,
+        errorMessages: ["Invalid email or password"],
         oldInput: req.body,
       });
     }
-   bcrypt.hash(password, 12)
-  .then((hashedPassword) => {
-    const user = new User({
-      firstName,
-      lastName,
-      email,
-      password: hashedPassword,
-      userType,
+
+    // Compare entered password with hashed password
+    const isMatch = await bcrypt.compare(password, user.password);
+
+    if (!isMatch) {
+      return res.status(422).render("auth/login", {
+        pageTitle: "Login",
+        currentPage: "login",
+        isLoggedIn: false,
+        errorMessages: ["Invalid email or password"],
+        oldInput: req.body,
+      });
+    }
+
+    // Store login information in session
+    req.session.isLoggedIn = true;
+    req.session.user = user; 
+    await req.session.save(); // Ensure session is saved before redirecting
+
+    // Don't store the whole Mongoose document  
+    req.session.user = {
+      _id: user._id.toString(),
+      firstName: user.firstName,
+      lastName: user.lastName,
+      email: user.email,
+      userType: user.userType,
+    };
+
+    req.session.save((err) => {
+      if (err) {
+        console.log(err);
+        return res.redirect("/login");
+      }
+
+      res.redirect("/");
     });
 
-    return user.save();
-  })
-  .then(() => {
-    res.redirect("/login");
-  })
-  .catch((err) => {
-    return res.status(422).render("auth/Signup", {
-      pageTitle: "Signup",
-      currentPage: "signup",
-      isLoggedIn: req.isLoggedIn,
-      errorMessages: [err.message],
+  } catch (err) {
+    console.log(err);
+
+    return res.status(500).render("auth/login", {
+      pageTitle: "Login",
+      currentPage: "login",
+      isLoggedIn: false,
+      errorMessages: ["Something went wrong. Please try again."],
       oldInput: req.body,
     });
-  });
-}];
-
-    
-
-
-// POST LOGIN
-exports.postLogin = (req, res) => {
-  req.session.isLoggedIn = true;
-
-  req.session.save((err) => {
-    if (err) {
-      console.log(err);
-    }
-
-    res.redirect("/");
-  });
+  }
 };
 
-// POST LOGOUT
+// =================== LOGOUT ===================
 exports.postLogout = (req, res) => {
-  req.session.destroy((err) => {
+  req.session.destroy(err => {
     if (err) {
       console.log(err);
     }
-
     res.redirect("/login");
   });
 };
