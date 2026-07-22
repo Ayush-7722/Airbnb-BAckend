@@ -36,14 +36,7 @@ utils/
 app.js
 ```
 
-## ⚡ Getting Started
 
-```bash
-git clone <repository-url>
-cd Airbnb-Backend
-npm install
-npm start
-```
 
 ## 🎯 Status
 
