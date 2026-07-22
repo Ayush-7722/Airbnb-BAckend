@@ -17,7 +17,7 @@ const mongoose = require('mongoose');
     type:Number,
     required:true
   },
-  photoUrl:String,
+  photo:String,
   description:String,
  });
 //  homeSchema.pre('findOneAndDelete', async function(next){
