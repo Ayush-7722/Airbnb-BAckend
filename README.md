@@ -17,11 +17,12 @@ A scalable backend for an Airbnb-inspired rental platform built with **Node.js**
 
 - Node.js
 - Express.js
-- MongoDB
+- MongoDB-compass
 - Mongoose
 - EJS
 - bcrypt
 - Express Session
+- 
 
 ## 📁 Project Structure
 
@@ -38,7 +39,7 @@ app.js
 
 
 
-## 🎯 Status
+ Status
 
 🚧 Currently under development. More features including property management, bookings, and reviews are being added.
 
