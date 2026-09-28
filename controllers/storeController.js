@@ -113,3 +113,20 @@ exports.getHomeDetails = (req, res, next) => {
     })
     .catch((err) => console.log(err));
 };
+exports.postDeleteHome = async (req, res, next) => {
+  try {
+    const homeId = req.params.homeId;
+
+    await Home.findByIdAndDelete(homeId);
+
+    await User.updateMany(
+      {},
+      { $pull: { favourites: homeId } }
+    );
+
+    res.redirect("/homes");
+  } catch (err) {
+    console.log(err);
+    next(err);
+  }
+};
