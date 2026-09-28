@@ -13,6 +13,7 @@ const rootDir = require("./utils/pathUtil");
 const errorsController = require("./controllers/errors");
 
 const MONGO_DB_URL =
+  process.env.MONGO_URI ||
   "mongodb+srv://airbnb:airbnb@airbnb.sswr0uf.mongodb.net/airbnb?retryWrites=true&w=majority&appName=airbnb";
 
 const app = express();
@@ -99,7 +100,7 @@ app.use(
 
 app.use(
   session({
-    secret: "mysecretkey",
+    secret: process.env.SESSION_SECRET || "mysecretkey",
     resave: false,
     saveUninitialized: false,
     store,
@@ -131,7 +132,7 @@ app.use(
 app.use(errorsController.pageNotFound);
 
 // ================= MongoDB =================
-const PORT = 3008;
+const PORT = process.env.PORT || 3008;
 
 mongoose
   .connect(MONGO_DB_URL)

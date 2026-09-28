@@ -1,38 +1,30 @@
 {
-  "name": "chapter-10---airbnb",
+  "name": "airbnb-fullstack",
   "version": "1.0.0",
   "main": "app.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "tailwind": "tailwindcss -i ./views/input.css -o ./public/output.css --watch",
-    "server": "nodemon app.js",
-    "start": "concurrently \"npm run server\" \"npm run tailwind\""
+    "start": "node app.js",
+    "dev": "nodemon app.js",
+    "tailwind": "tailwindcss -i ./views/input.css -o ./public/output.css --watch"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "description": "",
+  "description": "Airbnb full stack web application built with Node.js, Express, MongoDB and EJS",
   "devDependencies": {
     "autoprefixer": "^10.4.20",
-    "concurrently": "^9.2.4",
     "nodemon": "^3.1.7",
     "postcss": "^8.4.47",
     "tailwindcss": "^3.4.19"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
-    "body-parser": "^1.20.3",
     "connect-mongodb-session": "^5.0.0",
-    "cookie-parser": "^1.4.7",
     "ejs": "^3.1.10",
     "express": "^4.22.2",
     "express-session": "^1.19.0",
     "express-validator": "^7.3.2",
-    "mongodb": "^7.2.0",
     "mongoose": "^9.7.1",
-    "multer": "^2.2.0",
-    "mysql2": "^3.22.3",
-    "pg-promise": "^12.6.2",
-    "tedious": "^19.2.1"
+    "multer": "^2.2.0"
   }
 }
