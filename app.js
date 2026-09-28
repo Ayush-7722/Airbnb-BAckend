@@ -13,7 +13,7 @@ const rootDir = require("./utils/pathUtil");
 const errorsController = require("./controllers/errors");
 
 const MONGO_DB_URL =
-  process.env.MONGO_URI ||
+  process.env.MONGO_DB_URL ||
   "mongodb+srv://airbnb:airbnb@airbnb.sswr0uf.mongodb.net/airbnb?retryWrites=true&w=majority&appName=airbnb";
 
 const app = express();
