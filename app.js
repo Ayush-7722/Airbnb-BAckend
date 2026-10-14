@@ -143,4 +143,7 @@ mongoose
       console.log(`Server running at http://localhost:${PORT}`);
     });
   })
-  .catch((err) => console.log("Database Error:", err));
+  .catch((err) => {
+    console.log("Database Error:", err);
+    process.exit(1);
+  });
