@@ -158,12 +158,8 @@ exports.postLogin = async (req, res) => {
       });
     }
 
-    // Store login information in session
+    // Store login information in session (as plain values, not Mongoose document)
     req.session.isLoggedIn = true;
-    req.session.user = user; 
-    await req.session.save(); // Ensure session is saved before redirecting
-
-    // Don't store the whole Mongoose document  
     req.session.user = {
       _id: user._id.toString(),
       firstName: user.firstName,
